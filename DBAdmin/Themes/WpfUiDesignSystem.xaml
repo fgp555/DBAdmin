@@ -1,0 +1,455 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework">
+    <!-- Semantic color tokens -->
+    <SolidColorBrush x:Key="WpfUi.AppChrome" Color="#181B20" />
+    <SolidColorBrush x:Key="WpfUi.Workspace" Color="#16181D" />
+    <SolidColorBrush x:Key="WpfUi.Panel" Color="#181C27" />
+    <SolidColorBrush x:Key="WpfUi.Dialog" Color="#20232B" />
+    <SolidColorBrush x:Key="WpfUi.Control" Color="#30333A" />
+    <SolidColorBrush x:Key="WpfUi.ControlHover" Color="#393F4B" />
+    <SolidColorBrush x:Key="WpfUi.Selected" Color="#292E3A" />
+    <SolidColorBrush x:Key="WpfUi.Border" Color="#303540" />
+    <SolidColorBrush x:Key="WpfUi.BorderStrong" Color="#495160" />
+    <SolidColorBrush x:Key="WpfUi.Text" Color="#F0F3F8" />
+    <SolidColorBrush x:Key="WpfUi.TextSecondary" Color="#C6CEDD" />
+    <SolidColorBrush x:Key="WpfUi.TextMuted" Color="#A0AABC" />
+    <SolidColorBrush x:Key="WpfUi.Focus" Color="#78AFFF" />
+    <SolidColorBrush x:Key="DBAdmin.Primary" Color="#1B4278" />
+    <SolidColorBrush x:Key="WpfUi.Danger" Color="#BD2638" />
+    <SolidColorBrush x:Key="WpfUi.ErrorSurface" Color="#3B2327" />
+    <SolidColorBrush x:Key="WpfUi.ErrorText" Color="#FFCDD2" />
+<SolidColorBrush x:Key="WpfUi.Success" Color="#3FB950" />
+    <SolidColorBrush x:Key="DBAdmin.SuccessText" Color="#85E5A9" />
+<SolidColorBrush x:Key="WpfUi.ScrollThumb" Color="#778293" Opacity="0.72" />
+<SolidColorBrush x:Key="WpfUi.ScrollThumbHover" Color="#97A3B6" Opacity="0.69" />
+<SolidColorBrush x:Key="WpfUi.ScrollThumbActive" Color="#B2BED0" Opacity="0.82" />
+<SolidColorBrush x:Key="WpfUi.RowAlternate" Color="#1D212A" />
+<SolidColorBrush x:Key="WpfUi.SelectionAccent" Color="#4788EB" Opacity="0.25" />
+
+    <!-- Shell surfaces -->
+    <Style x:Key="WpfUi.PanelSurface" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource WpfUi.Panel}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource WpfUi.Border}" />
+    </Style>
+    <Style x:Key="WpfUi.StatusSurface" TargetType="Border">
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Background" Value="{DynamicResource WpfUi.AppChrome}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource WpfUi.Border}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="Padding" Value="10,0" />
+    </Style>
+
+    <!-- Typography and windows -->
+    <Style x:Key="WpfUi.Window" TargetType="Window">
+        <Setter Property="Language" Value="en-US" />
+        <Setter Property="Background" Value="{DynamicResource WpfUi.AppChrome}" />
+        <Setter Property="Foreground" Value="{DynamicResource WpfUi.Text}" />
+        <Setter Property="FontFamily" Value="Segoe UI" />
+        <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+        <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
+    </Style>
+    <Style x:Key="WpfUi.Icon" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Focusable" Value="False" />
+    </Style>
+    <Style x:Key="WpfUi.DialogWindow" TargetType="Window" BasedOn="{StaticResource WpfUi.Window}">
+        <Setter Property="Background" Value="{DynamicResource WpfUi.Dialog}" />
+        <Setter Property="WindowStyle" Value="None" />
+        <Setter Property="shell:WindowChrome.WindowChrome">
+            <Setter.Value>
+                <shell:WindowChrome CaptionHeight="36" ResizeBorderThickness="5" GlassFrameThickness="0"
+                                    CornerRadius="8" UseAeroCaptionButtons="False" />
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Window">
+                    <Border x:Name="DialogFrame" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource WpfUi.BorderStrong}"
+                            BorderThickness="1" CornerRadius="8" SnapsToDevicePixels="True">
+                        <DockPanel>
+                            <Border x:Name="DialogCaption" DockPanel.Dock="Top" Height="36" Background="{DynamicResource WpfUi.AppChrome}"
+                                    BorderBrush="{DynamicResource WpfUi.Border}" BorderThickness="0,0,0,1" CornerRadius="7,7,0,0">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Width="42" Height="34" Padding="0" Margin="0,0,1,0"
+                                            Background="Transparent" BorderBrush="Transparent"
+                                            shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                                            Command="{x:Static SystemCommands.CloseWindowCommand}"
+                                            CommandTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                                            ToolTip="Close" AutomationProperties.Name="Close">
+                                        <TextBlock Style="{StaticResource WpfUi.Icon}" FontSize="12" Text="&#xE8BB;" />
+                                    </Button>
+                                    <TextBlock Text="{TemplateBinding Title}" Margin="14,0,6,0"
+                                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                               ToolTip="{TemplateBinding Title}" />
+                                </DockPanel>
+                            </Border>
+                            <AdornerDecorator>
+                                <ContentPresenter />
+                            </AdornerDecorator>
+                        </DockPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Buttons -->
+    <Style TargetType="Button">
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="Background" Value="{DynamicResource WpfUi.Control}" />
+        <Setter Property="Foreground" Value="{DynamicResource WpfUi.Text}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource WpfUi.BorderStrong}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Surface" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="4" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          RecognizesAccessKey="True" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="{DynamicResource WpfUi.ControlHover}" /></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Background" Value="{DynamicResource WpfUi.Selected}" /></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource WpfUi.Focus}" /></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="WpfUi.PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Background" Value="{DynamicResource DBAdmin.Primary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource WpfUi.Focus}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style x:Key="WpfUi.IconButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource WpfUi.TextSecondary}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+
+    <!-- Menus and popups -->
+    <Style TargetType="Menu">
+        <Setter Property="Background" Value="{DynamicResource WpfUi.AppChrome}" />
+        <Setter Property="Foreground" Value="{DynamicResource WpfUi.Text}" />
+        <Setter Property="FontFamily" Value="Segoe UI" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Padding" Value="4,0" />
+    </Style>
+    <Style TargetType="MenuItem">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource WpfUi.Text}" />
+        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <Grid>
+                        <Border x:Name="ItemSurface" Background="{TemplateBinding Background}" CornerRadius="3" />
+                        <Grid Margin="{TemplateBinding Padding}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid x:Name="LeadingVisual" Margin="0,0,8,0" VerticalAlignment="Center">
+                                <ContentPresenter x:Name="Icon" ContentSource="Icon" />
+                                <TextBlock x:Name="CheckGlyph" Text="&#xE73E;" Style="{StaticResource WpfUi.Icon}"
+                                           FontSize="12" Visibility="Collapsed" />
+                            </Grid>
+                            <ContentPresenter Grid.Column="1" ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center" />
+                            <TextBlock x:Name="GestureText" Grid.Column="2" Text="{TemplateBinding InputGestureText}" Foreground="{DynamicResource WpfUi.TextMuted}" Margin="24,0,8,0" VerticalAlignment="Center" />
+                            <Path x:Name="Arrow" Grid.Column="3" Data="M 0 0 L 4 4 L 0 8" Stroke="{DynamicResource WpfUi.TextSecondary}" StrokeThickness="1.5" Visibility="Collapsed" VerticalAlignment="Center" />
+                        </Grid>
+                        <Popup x:Name="PART_Popup" Placement="Right" IsOpen="{TemplateBinding IsSubmenuOpen}"
+                               AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                            <Border Background="{DynamicResource WpfUi.Dialog}" BorderBrush="{DynamicResource WpfUi.BorderStrong}"
+                                    BorderThickness="1" CornerRadius="4" Padding="4" MinWidth="160">
+                                <ScrollViewer CanContentScroll="True"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" /></ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Role" Value="TopLevelHeader">
+                            <Setter TargetName="PART_Popup" Property="Placement" Value="Bottom" />
+                            <Setter TargetName="LeadingVisual" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="GestureText" Property="Visibility" Value="Collapsed" />
+                            <Setter Property="Padding" Value="8,4" />
+                        </Trigger>
+                        <Trigger Property="Role" Value="SubmenuHeader"><Setter TargetName="Arrow" Property="Visibility" Value="Visible" /></Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Icon" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="CheckGlyph" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="ItemSurface" Property="Background" Value="{DynamicResource WpfUi.ControlHover}" /></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="ItemSurface" Property="BorderBrush" Value="{DynamicResource WpfUi.Focus}" /><Setter TargetName="ItemSurface" Property="BorderThickness" Value="1" /></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="ContextMenu">
+        <Setter Property="Background" Value="{DynamicResource WpfUi.Dialog}" />
+        <Setter Property="Foreground" Value="{DynamicResource WpfUi.Text}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource WpfUi.BorderStrong}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="4" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContextMenu">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="4" Padding="{TemplateBinding Padding}">
+                        <ScrollViewer CanContentScroll="True">
+                            <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
+                        </ScrollViewer>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Lists -->
+
+    <!-- Inputs and status controls -->
+    <Style TargetType="TextBox">
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Padding" Value="8,5" />
+        <Setter Property="Background" Value="{DynamicResource WpfUi.Control}" />
+        <Setter Property="Foreground" Value="{DynamicResource WpfUi.Text}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource WpfUi.Text}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource WpfUi.BorderStrong}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource WpfUi.Focus}" />
+    </Style>
+    <Style TargetType="ComboBox">
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Padding" Value="8,5" />
+        <Setter Property="Background" Value="{DynamicResource WpfUi.Control}" />
+        <Setter Property="Foreground" Value="{DynamicResource WpfUi.Text}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource WpfUi.BorderStrong}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid>
+                        <Border x:Name="ComboSurface" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4" />
+                        <ToggleButton Background="Transparent" BorderThickness="0" Focusable="False"
+                                      IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                            <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border Background="Transparent" /></ControlTemplate></ToggleButton.Template>
+                        </ToggleButton>
+                        <ContentPresenter x:Name="ContentSite" Margin="8,5,30,5"
+                                          Content="{TemplateBinding SelectionBoxItem}"
+                                          ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                          ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                          ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                                          VerticalAlignment="Center" IsHitTestVisible="False" />
+                        <TextBox x:Name="PART_EditableTextBox" Visibility="Hidden" Background="Transparent" BorderThickness="0"
+                                 Foreground="{TemplateBinding Foreground}" CaretBrush="{DynamicResource WpfUi.Text}"
+                                 Margin="8,3,30,3" VerticalContentAlignment="Center" />
+                        <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE70D;"
+                                   Foreground="{DynamicResource WpfUi.TextSecondary}" FontSize="12"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0"
+                                   IsHitTestVisible="False" />
+                        <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom"
+                               AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                            <Border Background="{DynamicResource WpfUi.Dialog}" BorderBrush="{DynamicResource WpfUi.BorderStrong}"
+                                    BorderThickness="1" CornerRadius="4" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ScrollViewer MaxHeight="260" CanContentScroll="True"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" /></ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ComboSurface" Property="Background" Value="{DynamicResource WpfUi.ControlHover}"/></Trigger>
+                        <Trigger Property="IsDropDownOpen" Value="True"><Setter TargetName="ComboSurface" Property="BorderBrush" Value="{DynamicResource WpfUi.Focus}"/></Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="ComboSurface" Property="BorderBrush" Value="{DynamicResource WpfUi.Focus}" /></Trigger>
+                        <Trigger Property="IsEditable" Value="True"><Setter TargetName="ContentSite" Property="Visibility" Value="Hidden" /><Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible" /></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="ComboBoxItem">
+        <Setter Property="Foreground" Value="{DynamicResource WpfUi.Text}" />
+        <Setter Property="Padding" Value="8,6" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                    <Border x:Name="OptionSurface" CornerRadius="3" Padding="{TemplateBinding Padding}" Background="Transparent" BorderBrush="Transparent" BorderThickness="1">
+                        <ContentPresenter ContentSource="Content" RecognizesAccessKey="True"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="OptionSurface" Property="Background" Value="{DynamicResource WpfUi.Selected}"/></Trigger>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="OptionSurface" Property="Background" Value="{DynamicResource WpfUi.ControlHover}"/>
+                            <Setter TargetName="OptionSurface" Property="BorderBrush" Value="{DynamicResource WpfUi.Focus}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource WpfUi.TextMuted}"/><Setter TargetName="OptionSurface" Property="BorderBrush" Value="Transparent"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="PasswordBox">
+        <Setter Property="MinHeight" Value="32"/>
+        <Setter Property="Padding" Value="8,5"/>
+        <Setter Property="Background" Value="{DynamicResource WpfUi.Control}"/>
+        <Setter Property="Foreground" Value="{DynamicResource WpfUi.Text}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource WpfUi.BorderStrong}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource WpfUi.Text}"/>
+        <Setter Property="SelectionBrush" Value="{DynamicResource WpfUi.Focus}"/>
+    </Style>
+    <Style TargetType="CheckBox">
+        <Setter Property="Foreground" Value="{DynamicResource WpfUi.Text}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{DynamicResource WpfUi.Text}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style TargetType="Separator">
+        <Setter Property="Background" Value="{DynamicResource WpfUi.Border}" />
+        <Setter Property="Height" Value="1" />
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Separator"><Border x:Name="SeparatorLine" Height="1" Background="{TemplateBinding Background}" /></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator" BasedOn="{StaticResource {x:Type Separator}}">
+        <Setter Property="Margin" Value="8,4"/>
+    </Style>
+    <Style TargetType="ToolTip">
+        <Setter Property="Background" Value="{DynamicResource WpfUi.Dialog}" />
+        <Setter Property="Foreground" Value="{DynamicResource WpfUi.Text}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource WpfUi.BorderStrong}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="8,5" />
+    </Style>
+
+    <!-- Slim scrollbars retain native Track, dragging, paging, wheel, and keyboard behavior. -->
+  <Style TargetType="ScrollBar">
+   <Setter Property="Width" Value="10"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ScrollBar">
+      <Track x:Name="PART_Track" Orientation="{TemplateBinding Orientation}" IsDirectionReversed="True"
+             Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+             ViewportSize="{TemplateBinding ViewportSize}"
+             Value="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+       <Track.DecreaseRepeatButton>
+        <RepeatButton x:Name="DecreasePage" Command="ScrollBar.PageUpCommand" Focusable="False" Opacity="0"/>
+       </Track.DecreaseRepeatButton>
+       <Track.Thumb>
+        <Thumb x:Name="ScrollThumb" MinHeight="16">
+         <Thumb.Template>
+          <ControlTemplate TargetType="Thumb">
+           <Border x:Name="ThumbSurface" Padding="{TemplateBinding Padding}" CornerRadius="3" Background="{DynamicResource WpfUi.ScrollThumb}" Margin="2"/>
+           <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ThumbSurface" Property="Background" Value="{DynamicResource WpfUi.ScrollThumbHover}"/></Trigger>
+            <Trigger Property="IsDragging" Value="True"><Setter TargetName="ThumbSurface" Property="Background" Value="{DynamicResource WpfUi.ScrollThumbActive}"/></Trigger>
+           </ControlTemplate.Triggers>
+          </ControlTemplate>
+         </Thumb.Template>
+        </Thumb>
+       </Track.Thumb>
+       <Track.IncreaseRepeatButton>
+        <RepeatButton x:Name="IncreasePage" Command="ScrollBar.PageDownCommand" Focusable="False" Opacity="0"/>
+       </Track.IncreaseRepeatButton>
+      </Track>
+      <ControlTemplate.Triggers>
+       <Trigger Property="Orientation" Value="Horizontal">
+        <Setter Property="Width" Value="Auto"/><Setter Property="Height" Value="10"/>
+        <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False"/>
+        <Setter TargetName="DecreasePage" Property="Command" Value="ScrollBar.PageLeftCommand"/>
+        <Setter TargetName="IncreasePage" Property="Command" Value="ScrollBar.PageRightCommand"/>
+        <Setter TargetName="ScrollThumb" Property="MinHeight" Value="0"/>
+        <Setter TargetName="ScrollThumb" Property="MinWidth" Value="16"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+
+<!--
+    Data-tool surfaces (DataGrid, DataGridColumnHeader, DataGridCell, TreeViewItem).
+    Setter-only styles: they do not replace control templates. NOT YET RENDERED.
+    Native templates may ignore some Background setters on selection (DataGridRow,
+    TreeViewItem). Verify selected and hover states in a running app before relying on them.
+-->
+<Style TargetType="DataGrid">
+    <Setter Property="Background" Value="{DynamicResource WpfUi.Workspace}" />
+    <Setter Property="Foreground" Value="{DynamicResource WpfUi.Text}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WpfUi.Border}" />
+    <Setter Property="RowBackground" Value="{DynamicResource WpfUi.Workspace}" />
+    <Setter Property="AlternatingRowBackground" Value="{DynamicResource WpfUi.RowAlternate}" />
+    <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource WpfUi.Border}" />
+    <Setter Property="VerticalGridLinesBrush" Value="{DynamicResource WpfUi.Border}" />
+    <Setter Property="GridLinesVisibility" Value="Horizontal" />
+    <Setter Property="HeadersVisibility" Value="Column" />
+    <Setter Property="CanUserAddRows" Value="False" />
+    <Setter Property="AutoGenerateColumns" Value="False" />
+    <Setter Property="EnableRowVirtualization" Value="True" />
+    <Setter Property="EnableColumnVirtualization" Value="True" />
+    <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+</Style>
+
+<Style TargetType="DataGridColumnHeader">
+    <Setter Property="Background" Value="{DynamicResource WpfUi.Control}" />
+    <Setter Property="Foreground" Value="{DynamicResource WpfUi.TextSecondary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WpfUi.Border}" />
+    <Setter Property="BorderThickness" Value="0,0,1,1" />
+    <Setter Property="Padding" Value="8,4" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+</Style>
+
+<Style TargetType="DataGridCell">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource WpfUi.Text}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="10,4" />
+    <Setter Property="Template">
+        <Setter.Value>
+            <ControlTemplate TargetType="DataGridCell">
+                <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                        Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+        <Trigger Property="IsSelected" Value="True">
+            <Setter Property="Background" Value="{DynamicResource WpfUi.SelectionAccent}" />
+            <Setter Property="Foreground" Value="{DynamicResource WpfUi.Text}" />
+        </Trigger>
+    </Style.Triggers>
+</Style>
+
+<Style TargetType="TreeViewItem">
+    <Setter Property="Foreground" Value="{DynamicResource WpfUi.Text}" />
+    <Setter Property="Padding" Value="4,5" />
+</Style>
+</ResourceDictionary>

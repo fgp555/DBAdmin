@@ -1,0 +1,573 @@
+<Window x:Class="DBAdmin.MainWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+ Title="DBAdmin" WindowStyle="None" ResizeMode="CanResize" Icon="Assets/DBAdmin.ico" Width="1200" Height="770" MinWidth="860" MinHeight="650"
+ WindowStartupLocation="CenterScreen" Style="{StaticResource WpfUi.Window}"
+ FontFamily="Segoe UI" FontSize="14" PreviewKeyDown="Window_KeyDown"
+ Activated="RestoreCellEditor" Deactivated="HideCellEditor" PreviewMouseDown="DismissUnchangedCellEditor"
+ AllowDrop="True" PreviewDragOver="SqlFileDragOver" PreviewDrop="SqlFileDropped">
+ <shell:WindowChrome.WindowChrome>
+  <shell:WindowChrome CaptionHeight="34" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="8" UseAeroCaptionButtons="False"/>
+ </shell:WindowChrome.WindowChrome>
+ <Window.Resources>
+  <DataTemplate x:Key="AddIconTemplate">
+   <Grid Width="16" Height="16" UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <TextBlock Style="{StaticResource WpfUi.Icon}" Text="&#xE710;" FontSize="14"
+               TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="Grayscale"/>
+   </Grid>
+  </DataTemplate>
+  <Style x:Key="ResultSortArrow" TargetType="TextBlock">
+   <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+   <Setter Property="FontSize" Value="10"/>
+   <Setter Property="Foreground" Value="{DynamicResource WpfUi.Focus}"/>
+   <Setter Property="Margin" Value="0,0,5,0"/>
+   <Setter Property="VerticalAlignment" Value="Center"/>
+   <Setter Property="Visibility" Value="Collapsed"/>
+   <Style.Triggers>
+    <DataTrigger Binding="{Binding SortDirection, RelativeSource={RelativeSource AncestorType=DataGridColumnHeader}}" Value="Ascending">
+     <Setter Property="Text" Value="&#xE70E;"/>
+     <Setter Property="Visibility" Value="Visible"/>
+    </DataTrigger>
+    <DataTrigger Binding="{Binding SortDirection, RelativeSource={RelativeSource AncestorType=DataGridColumnHeader}}" Value="Descending">
+     <Setter Property="Text" Value="&#xE70D;"/>
+     <Setter Property="Visibility" Value="Visible"/>
+    </DataTrigger>
+   </Style.Triggers>
+  </Style>
+  <BitmapImage x:Key="MySqlLogo" UriSource="Assets/DatabaseLogos/mysql.png"/>
+  <BitmapImage x:Key="MariaDbLogo" UriSource="Assets/DatabaseLogos/mariadb.png"/>
+  <BitmapImage x:Key="PostgreSqlLogo" UriSource="Assets/DatabaseLogos/postgresql.png"/>
+  <BitmapImage x:Key="SqliteLogo" UriSource="Assets/DatabaseLogos/sqlite.png"/>
+  <BitmapImage x:Key="SqlServerLogo" UriSource="Assets/DatabaseLogos/microsoftsqlserver.png"/>
+  <Style x:Key="DatabaseLogoBadge" TargetType="Border">
+   <Setter Property="Width" Value="18"/><Setter Property="Height" Value="18"/>
+   <Setter Property="Margin" Value="0,0,5,0"/><Setter Property="VerticalAlignment" Value="Center"/>
+   <Setter Property="Background" Value="#C5D4D8"/><Setter Property="CornerRadius" Value="3"/>
+   <Setter Property="Padding" Value="2"/>
+  </Style>
+  <Style x:Key="DatabaseLogo" TargetType="Image">
+   <Setter Property="Stretch" Value="Uniform"/><Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality"/>
+  </Style>
+  <Style x:Key="CaptionButton" TargetType="Button">
+   <Setter Property="Width" Value="44"/><Setter Property="FontSize" Value="10"/>
+   <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+   <Setter Property="Foreground" Value="{DynamicResource WpfUi.Text}"/>
+   <Setter Property="Background" Value="Transparent"/>
+   <Setter Property="Template">
+    <Setter.Value><ControlTemplate TargetType="Button">
+     <Border Background="{TemplateBinding Background}">
+      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     </Border>
+    </ControlTemplate></Setter.Value>
+   </Setter>
+   <Style.Triggers>
+    <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource WpfUi.ControlHover}"/></Trigger>
+    <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="Background" Value="{DynamicResource WpfUi.ControlHover}"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="MaximizeButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
+   <Setter Property="Content" Value="&#xE922;"/>
+   <Style.Triggers>
+    <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+     <Setter Property="Content" Value="&#xE923;"/>
+    </DataTrigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="CloseButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
+   <Style.Triggers>
+    <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource WpfUi.Danger}"/></Trigger>
+   </Style.Triggers>
+  </Style>
+  <Style x:Key="FieldLabel" TargetType="TextBlock">
+   <Setter Property="Foreground" Value="{DynamicResource WpfUi.TextMuted}"/><Setter Property="Margin" Value="0,10,0,4"/>
+  </Style>
+  <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#292E3A"/>
+  <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#F1F5F7"/>
+  <Style TargetType="TabControl">
+   <Setter Property="Background" Value="{DynamicResource WpfUi.Dialog}"/>
+   <Setter Property="BorderBrush" Value="{DynamicResource WpfUi.Border}"/>
+  </Style>
+  <Style x:Key="TabStrip" TargetType="TabControl">
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="TabControl">
+      <TabPanel x:Name="HeaderPanel" IsItemsHost="True" KeyboardNavigation.TabIndex="1"/>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style TargetType="TabItem">
+   <Setter Property="Foreground" Value="{DynamicResource WpfUi.TextSecondary}"/>
+   <Setter Property="Padding" Value="10,5"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="TabItem">
+      <Border x:Name="TabSurface" Background="{DynamicResource WpfUi.Control}" BorderBrush="{DynamicResource WpfUi.Border}" BorderThickness="1,1,1,2" Margin="0,0,2,0" Padding="{TemplateBinding Padding}">
+       <ContentPresenter ContentSource="Header" RecognizesAccessKey="True"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TabSurface" Property="Background" Value="{DynamicResource WpfUi.ControlHover}"/></Trigger>
+       <Trigger Property="IsSelected" Value="True"><Setter TargetName="TabSurface" Property="Background" Value="{DynamicResource WpfUi.Selected}"/><Setter TargetName="TabSurface" Property="BorderBrush" Value="{DynamicResource WpfUi.Focus}"/></Trigger>
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="TabSurface" Property="BorderBrush" Value="{DynamicResource WpfUi.Focus}"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".45"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="ExplorerIcon" TargetType="Button" BasedOn="{StaticResource WpfUi.IconButton}">
+   <Setter Property="Width" Value="27"/><Setter Property="Height" Value="29"/><Setter Property="MinHeight" Value="0"/>
+   <Setter Property="Padding" Value="0"/><Setter Property="Background" Value="Transparent"/>
+   <Setter Property="BorderBrush" Value="Transparent"/>
+   <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+   <Setter Property="FontSize" Value="14"/>
+  </Style>
+  <Style x:Key="ExplorerActionIcon" TargetType="Button" BasedOn="{StaticResource ExplorerIcon}">
+   <Setter Property="FontSize" Value="13"/>
+  </Style>
+  <ContextMenu x:Key="ScopeMenu" x:Shared="False">
+   <MenuItem Header="New query here" Click="ScopeNewQuery"><MenuItem.Icon><TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE756;"/></MenuItem.Icon></MenuItem>
+   <MenuItem Header="View tables" Click="RefreshScope"><MenuItem.Icon><TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE8F1;"/></MenuItem.Icon></MenuItem>
+   <MenuItem Header="Properties" Click="ScopeProperties"><MenuItem.Icon><TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE946;"/></MenuItem.Icon></MenuItem>
+   <MenuItem Header="Generate script" Click="ScopeScript"><MenuItem.Icon><TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE943;"/></MenuItem.Icon></MenuItem>
+   <MenuItem Header="Copy name" Click="CopyScopeName"><MenuItem.Icon><TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE8C8;"/></MenuItem.Icon></MenuItem>
+   <MenuItem Header="Set active" Click="ActivateScope"><MenuItem.Icon><TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE73E;"/></MenuItem.Icon></MenuItem>
+   <Separator/>
+   <MenuItem Header="Refresh" Click="RefreshScope"><MenuItem.Icon><TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE72C;"/></MenuItem.Icon></MenuItem>
+  </ContextMenu>
+ </Window.Resources>
+ <Border x:Name="WindowFrame" Background="{DynamicResource WpfUi.Workspace}" BorderBrush="{DynamicResource WpfUi.BorderStrong}" SnapsToDevicePixels="True">
+  <Border.Style>
+   <Style TargetType="Border">
+    <Setter Property="BorderThickness" Value="1"/>
+    <Style.Triggers>
+     <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+      <Setter Property="BorderThickness" Value="0"/>
+     </DataTrigger>
+    </Style.Triggers>
+   </Style>
+  </Border.Style>
+ <DockPanel>
+  <Border DockPanel.Dock="Top" Height="40" Background="{DynamicResource WpfUi.AppChrome}" BorderBrush="{DynamicResource WpfUi.Border}" BorderThickness="0,0,0,1">
+   <DockPanel LastChildFill="True">
+    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+     <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" ToolTip="Minimize" AutomationProperties.Name="Minimize" Click="MinimizeWindow"/>
+     <Button Style="{StaticResource MaximizeButton}" ToolTip="Maximize or restore" AutomationProperties.Name="Maximize or restore" Click="ToggleWindowSize"/>
+     <Button Style="{StaticResource CloseButton}" Content="&#xE8BB;" ToolTip="Close" AutomationProperties.Name="Close" Click="CloseWindow"/>
+    </StackPanel>
+    <StackPanel Margin="14,0,0,0" Orientation="Horizontal" VerticalAlignment="Center">
+     <Image Source="Assets/DBAdmin.ico" Width="22" Height="22" RenderOptions.BitmapScalingMode="HighQuality"/>
+     <TextBlock Text="DBAdmin" Margin="8,0,0,0" FontWeight="SemiBold" VerticalAlignment="Center"/>
+    </StackPanel>
+   </DockPanel>
+  </Border>
+  <Border DockPanel.Dock="Bottom" Style="{StaticResource WpfUi.StatusSurface}" Padding="16,4" MinHeight="30">
+   <DockPanel>
+    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="18,0,0,0" VerticalAlignment="Center">
+     <Border x:Name="EngineLogoBadge" Style="{StaticResource DatabaseLogoBadge}" Visibility="Collapsed"><Image x:Name="EngineIcon" Style="{StaticResource DatabaseLogo}"/></Border>
+     <TextBlock x:Name="ConnectionStatus" Text="Not connected" MaxWidth="380" TextTrimming="CharacterEllipsis"
+                ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Foreground="{DynamicResource WpfUi.TextMuted}"/>
+    </StackPanel>
+    <TextBlock x:Name="Status" VerticalAlignment="Center" Text="Connect to a server to browse its databases." TextTrimming="CharacterEllipsis"
+               ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" AutomationProperties.LiveSetting="Polite"/>
+   </DockPanel>
+  </Border>
+  <Grid Margin="8">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="302" MinWidth="210"/><ColumnDefinition Width="10"/><ColumnDefinition Width="*" MinWidth="550"/></Grid.ColumnDefinitions>
+   <Border Style="{StaticResource WpfUi.PanelSurface}" CornerRadius="8" Padding="12">
+    <DockPanel>
+     <StackPanel DockPanel.Dock="Top" Margin="3,1,0,9">
+      <DockPanel>
+       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+        <Button Style="{StaticResource ExplorerActionIcon}" Click="ExplorerSettings" ToolTip="Settings" AutomationProperties.Name="Settings" Content="&#xE713;"/>
+        <Button Style="{StaticResource ExplorerActionIcon}" Click="ShowQueryHistory" ToolTip="History" AutomationProperties.Name="History" Content="&#xE81C;"/>
+        <Button x:Name="RefreshButton" Style="{StaticResource ExplorerActionIcon}" Click="Refresh" ToolTip="Refresh" AutomationProperties.Name="Refresh" Content="&#xE72C;"/>
+        <Button Style="{StaticResource ExplorerActionIcon}" Click="CollapseExplorer" ToolTip="Collapse all" AutomationProperties.Name="Collapse all" Content="&#xE70E;"/>
+        <Button x:Name="NewConnectionIcon" Style="{StaticResource ExplorerActionIcon}" Click="ShowConnection" ToolTip="Add connection" AutomationProperties.Name="Add connection" Content="+" ContentTemplate="{StaticResource AddIconTemplate}"/>
+       </StackPanel>
+       <TextBlock Text="Explorer" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      </DockPanel>
+      <TextBox x:Name="ExplorerFilter" AutomationProperties.Name="Filter nodes" Margin="0,6,0,0" Visibility="Collapsed" TextChanged="FilterExplorer"/>
+      <DockPanel x:Name="CreateScopePanel" Margin="0,6,0,0" Visibility="Collapsed">
+       <Button DockPanel.Dock="Right" Click="CreateScope" Content="Create" Margin="5,0,0,0"/>
+       <TextBox x:Name="NewScopeName" AutomationProperties.Name="New node name" KeyDown="CreateScopeKeyDown"/>
+      </DockPanel>
+     </StackPanel>
+     <StackPanel x:Name="ExplorerEmpty" Visibility="Collapsed" Margin="3,12,3,0">
+      <TextBlock Text="No connections." TextWrapping="Wrap" Foreground="{DynamicResource WpfUi.TextMuted}"/>
+      <Button Content="New connection" Click="ShowConnection" HorizontalAlignment="Left" Margin="0,8,0,0"/>
+     </StackPanel>
+     <TreeView x:Name="Explorer" ScrollViewer.HorizontalScrollBarVisibility="Auto" Background="Transparent" BorderThickness="0" SelectedItemChanged="Explorer_SelectionChanged" PreviewMouseLeftButtonUp="ActivateAlreadySelectedTable" PreviewMouseDoubleClick="OpenDatabaseOnDoubleClick" KeyDown="Explorer_KeyDown"
+               VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+
+      <TreeView.Template>
+       <ControlTemplate TargetType="TreeView">
+        <Border x:Name="ExplorerSurface" Background="{DynamicResource WpfUi.Panel}"
+                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                SnapsToDevicePixels="True">
+         <ScrollViewer x:Name="_tv_scrollviewer_" Focusable="False" CanContentScroll="True"
+                       Padding="{TemplateBinding Padding}"
+                       HorizontalScrollBarVisibility="{TemplateBinding ScrollViewer.HorizontalScrollBarVisibility}"
+                       VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}">
+          <ItemsPresenter x:Name="ItemsHost"/>
+         </ScrollViewer>
+        </Border>
+       </ControlTemplate>
+      </TreeView.Template>
+      <TreeView.Resources>
+       <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#292E3A"/>
+       <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#F0F3F8"/>
+      </TreeView.Resources>
+     </TreeView>
+    </DockPanel>
+   </Border>
+   <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Center" VerticalAlignment="Stretch" Background="Transparent"/>
+   <Grid Grid.Column="2">
+    <Grid x:Name="Workspace" Visibility="Collapsed">
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition x:Name="SqlEditorRow" Height="155" MinHeight="85"/><RowDefinition Height="Auto"/><RowDefinition Height="*" MinHeight="130"/></Grid.RowDefinitions>
+     <DockPanel Margin="0,0,0,5">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+       <Button Style="{StaticResource ExplorerIcon}" Content="+" ContentTemplate="{StaticResource AddIconTemplate}" Click="NewQueryTabClicked" ToolTip="New query" AutomationProperties.Name="New query"/>
+      </StackPanel>
+      <TabControl x:Name="WorkspaceTabs" Style="{StaticResource TabStrip}" MaxHeight="65" SelectionChanged="WorkspaceTabChanged">
+       <TabControl.ItemTemplate>
+        <DataTemplate>
+         <StackPanel Orientation="Horizontal">
+          <TextBlock Text="{Binding Title}" VerticalAlignment="Center"/>
+          <Button Style="{StaticResource ExplorerIcon}" Content="&#xE711;" Width="20" Height="20"
+                  Margin="5,0,-4,0" Click="CloseWorkspaceTab" ToolTip="Close tab"
+                  AutomationProperties.Name="{Binding Title, StringFormat='Close tab {0}'}"/>
+         </StackPanel>
+        </DataTemplate>
+       </TabControl.ItemTemplate>
+      </TabControl>
+     </DockPanel>
+     <Border x:Name="SqlEditorPanel" Grid.Row="1" Background="{DynamicResource WpfUi.Dialog}" CornerRadius="9" Padding="12">
+      <DockPanel>
+       <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+         <ComboBox x:Name="ScopePicker" Height="38" VerticalAlignment="Center" MaxWidth="150" MinWidth="72" SelectionChanged="QueryScopeChanged" Margin="0,0,5,0" AutomationProperties.Name="Active database or schema"/>
+         <Button Content="Format" Height="38" VerticalAlignment="Center" Click="FormatQuery" Margin="0,0,5,0"/>
+         <Button x:Name="RunButton" Height="38" VerticalAlignment="Center" Style="{StaticResource WpfUi.PrimaryButton}" Content="Run · F5" Click="Run"/>
+         <Button x:Name="CancelButton" Height="38" VerticalAlignment="Center" Content="Cancel" Click="Cancel" Margin="8,0,0,0" IsEnabled="False"/>
+        </StackPanel>
+        <TextBlock x:Name="EditorTitle" Text="SQL editor" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+       </DockPanel>
+       <TextBox x:Name="Sql" AutomationProperties.Name="SQL query" FontFamily="Cascadia Mono, Consolas" Text="SELECT VERSION();" AcceptsReturn="True" AcceptsTab="True" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" SpellCheck.IsEnabled="False"/>
+      </DockPanel>
+     </Border>
+     <GridSplitter x:Name="SqlSplitter" Grid.Row="2" Height="8" HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent"/>
+     <Border Grid.Row="3" Background="{DynamicResource WpfUi.Dialog}" CornerRadius="9" Padding="12">
+      <Grid>
+       <DockPanel>
+        <DockPanel x:Name="ObjectActions" DockPanel.Dock="Top" Visibility="Collapsed" Margin="0,0,0,8">
+         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button Style="{StaticResource ExplorerIcon}" Content="&#xE943;" Click="ShowActiveDdl" ToolTip="DDL" AutomationProperties.Name="Show DDL"/>
+          <Button Style="{StaticResource ExplorerIcon}" Content="&#xE81C;" Click="ShowQueryHistory" ToolTip="Table history" AutomationProperties.Name="Table history"/>
+         </StackPanel>
+         <TabControl x:Name="ObjectSections" Style="{StaticResource TabStrip}" SelectionChanged="ObjectSectionChanged">
+          <TabItem Header="Properties" Tag="Properties"/><TabItem Header="Data" Tag="Data" IsSelected="True"/>
+          <TabItem Header="ER" Tag="ER"/><TabItem Header="Mock" Tag="Mock"/><TabItem Header="Manage" Tag="Manager"/>
+         </TabControl>
+        </DockPanel>
+        <WrapPanel x:Name="ManagerActions" DockPanel.Dock="Top" Visibility="Collapsed" Margin="0,0,0,8">
+         <Button Content="Add column" Tag="AddColumn" Click="ManageObject" Margin="0,0,4,4"/>
+         <Button Content="Edit column" Tag="EditColumn" Click="ManageObject" Margin="0,0,4,4"/>
+         <Button Content="Delete column" Tag="DropColumn" Click="ManageObject" Margin="0,0,4,4"/>
+         <Button Content="Add index" Tag="AddIndex" Click="ManageObject" Margin="0,0,4,4"/>
+         <Button Content="Rename index" Tag="RenameIndex" Click="ManageObject" Margin="0,0,4,4"/>
+         <Button Content="Delete index" Tag="DropIndex" Click="ManageObject" Margin="0,0,4,4"/>
+         <Button Content="View indexes" Click="ViewIndexes" Margin="0,0,4,4"/>
+        </WrapPanel>
+        <StackPanel x:Name="MockActions" DockPanel.Dock="Top" Visibility="Collapsed" Orientation="Horizontal" Margin="0,0,0,8">
+         <TextBlock Text="Rows" VerticalAlignment="Center" Margin="0,0,8,0"/>
+         <TextBox x:Name="MockCount" Width="65" Text="10" AutomationProperties.Name="Number of test rows"/>
+         <CheckBox x:Name="MockKeys" Content="Generate manual keys" VerticalAlignment="Center" Margin="8,0"/>
+         <Button Content="Generate" Click="GenerateMock" Margin="6,0,0,0"/>
+        </StackPanel>
+        <Grid>
+         <ScrollViewer x:Name="DiagramPanel" Visibility="Collapsed" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+          <Canvas x:Name="Diagram" Height="280" Width="700"/>
+         </ScrollViewer>
+         <DockPanel x:Name="ResultPane">
+       <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+         <ComboBox x:Name="ResultPicker" MinWidth="124" Margin="0,0,8,0" SelectionChanged="SelectResult" Visibility="Collapsed" AutomationProperties.Name="Result set"/>
+         <Button x:Name="ExportButton" Content="Export CSV" Click="Export" IsEnabled="False"/>
+        </StackPanel>
+        <TextBlock x:Name="ResultTitle" Text="Results" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+       </DockPanel>
+       <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+        <TextBlock Text="Search" Margin="0,0,6,0" VerticalAlignment="Center"/>
+        <TextBox Width="119" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Search results" ToolTip="Search results" Margin="0,0,6,0"/>
+        <ComboBox x:Name="FilterColumnBox" Width="110" SelectedIndex="{Binding FilterColumn}" AutomationProperties.Name="Filter column" Margin="0,0,4,0"/>
+        <ComboBox Width="124" SelectedValuePath="Content" SelectedValue="{Binding FilterOperator}" AutomationProperties.Name="Operator" Margin="0,0,4,0">
+         <ComboBoxItem Content="Contains"/><ComboBoxItem Content="="/><ComboBoxItem Content="Greater than"/><ComboBoxItem Content="Less than"/><ComboBoxItem Content="Is NULL"/>
+        </ComboBox>
+        <TextBox Width="80" Text="{Binding FilterValue, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Filter value" Margin="0,0,5,0"/>
+        <Button Style="{StaticResource ExplorerIcon}" Content="&#xE711;" Click="ClearResultFilter" ToolTip="Clear column filter" AutomationProperties.Name="Clear column filter"/>
+       </WrapPanel>
+       <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+        <CheckBox x:Name="EditModeToggle" Content="Edit" IsChecked="{Binding EditMode}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+        <Button x:Name="AddRowButton" Style="{StaticResource ExplorerIcon}" Content="+" ContentTemplate="{StaticResource AddIconTemplate}" Click="AddDataRow" ToolTip="Add row" AutomationProperties.Name="Add row"/>
+        <Button x:Name="DeleteRowsButton" Style="{StaticResource ExplorerIcon}" Content="&#xE74D;" Click="DeleteDataRows" ToolTip="Delete checked rows" AutomationProperties.Name="Delete checked rows"/>
+        <Button x:Name="SaveRowsButton" Style="{StaticResource ExplorerIcon}" Content="&#xE74E;" Click="SaveDataChanges" ToolTip="Save changes" AutomationProperties.Name="Save changes"/>
+        <Button Style="{StaticResource ExplorerIcon}" Content="&#xE72C;" Click="RefreshData" ToolTip="Refresh data" AutomationProperties.Name="Refresh data"/>
+        <Button Style="{StaticResource ExplorerIcon}" Content="&#xE768;" Click="Run" ToolTip="Run query" AutomationProperties.Name="Run query"/>
+        <Button Style="{StaticResource ExplorerIcon}" Content="&#xE890;" Click="ExplainQuery" ToolTip="View execution plan" AutomationProperties.Name="View execution plan"/>
+        <Button Style="{StaticResource ExplorerIcon}" Content="&#xE721;" Click="ViewCellContent" ToolTip="View cell contents" AutomationProperties.Name="View cell contents"/>
+       </WrapPanel>
+       <DockPanel DockPanel.Dock="Bottom" Margin="0,7,0,0">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+         <Button Content="|‹" Command="{Binding FirstCommand}" ToolTip="First page" AutomationProperties.Name="First page"/>
+         <Button Content="‹" Command="{Binding PreviousCommand}" Margin="4,0" ToolTip="Previous page" AutomationProperties.Name="Previous page"/>
+         <TextBlock Text="{Binding PageLabel}" VerticalAlignment="Center" Margin="5,0"/>
+         <Button Content="›" Command="{Binding NextCommand}" Margin="4,0" ToolTip="Next page" AutomationProperties.Name="Next page"/>
+         <Button Content="›|" Command="{Binding LastCommand}" ToolTip="Last page" AutomationProperties.Name="Last page"/>
+        </StackPanel>
+        <WrapPanel VerticalAlignment="Center">
+         <TextBlock Text="{Binding Total}" Margin="0,0,10,0"/><TextBlock Text="{Binding Cost}"/>
+        </WrapPanel>
+       </DockPanel>
+       <Grid>
+        <DataGrid x:Name="Results" MouseDoubleClick="EditCellOnDoubleClick" PreviewKeyDown="EditCellOnKeyDown" CanUserAddRows="False" SelectionUnit="CellOrRowHeader" RowDetailsVisibilityMode="Collapsed" IsReadOnly="True" AutoGenerateColumns="False" EnableColumnVirtualization="True" LoadingRow="LoadResultRow" Sorting="SortResults"
+                 BorderThickness="0"
+                 HeadersVisibility="Column" GridLinesVisibility="None" RowHeight="32">
+
+         <DataGrid.RowDetailsTemplate><DataTemplate><ItemsControl ItemsSource="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=Tag}">
+          <ItemsControl.ItemTemplate><DataTemplate><DockPanel Margin="20,3"><TextBlock Width="145" Text="{Binding Key}" FontWeight="SemiBold"/><TextBlock Text="{Binding Value, TargetNullValue=NULL}" TextWrapping="Wrap"/></DockPanel></DataTemplate></ItemsControl.ItemTemplate>
+         </ItemsControl></DataTemplate></DataGrid.RowDetailsTemplate>
+        </DataGrid>
+        <Popup x:Name="CellEditor" Placement="Bottom" StaysOpen="True">
+         <Border Background="{DynamicResource WpfUi.Dialog}" BorderBrush="{DynamicResource WpfUi.Border}" BorderThickness="1" Padding="6">
+          <StackPanel Orientation="Horizontal" PreviewKeyDown="CellEditor_KeyDown">
+           <TextBox x:Name="CellValue" Width="220" TextChanged="CellValueChanged" AutomationProperties.Name="New value"/>
+           <CheckBox x:Name="CellIsNull" Content="NULL" VerticalAlignment="Center" Margin="8,0"/>
+           <Button x:Name="SaveCellButton" Style="{StaticResource WpfUi.PrimaryButton}" Margin="4,0" ToolTip="Accept (Enter)"
+                   AutomationProperties.Name="Apply change" Click="SaveCell">
+            <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE73E;"/>
+           </Button>
+           <Button x:Name="CancelCellButton" ToolTip="Cancel (Esc)" AutomationProperties.Name="Cancel change" Click="CancelCell">
+            <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE711;"/>
+           </Button>
+          </StackPanel>
+         </Border>
+        </Popup>
+       </Grid>
+      </DockPanel>
+        </Grid></DockPanel></Grid>
+     </Border>
+    </Grid>
+    <Border x:Name="ConnectPanel" Background="{DynamicResource WpfUi.Dialog}" BorderBrush="{DynamicResource WpfUi.Border}" BorderThickness="1" CornerRadius="8" Padding="0"
+            MaxWidth="750" MaxHeight="700" Margin="14" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+     <Border.Resources>
+      <Style x:Key="ConnectionError" TargetType="TextBlock">
+       <Setter Property="Foreground" Value="{DynamicResource WpfUi.ErrorText}"/>
+       <Setter Property="TextWrapping" Value="Wrap"/>
+       <Setter Property="Margin" Value="0,3,0,0"/>
+       <Setter Property="AutomationProperties.LiveSetting" Value="Polite"/>
+       <Style.Triggers>
+        <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+       </Style.Triggers>
+      </Style>
+      <Style x:Key="EngineTile" TargetType="RadioButton">
+       <Setter Property="Foreground" Value="{DynamicResource WpfUi.Text}"/>
+       <Setter Property="Padding" Value="4,8"/>
+       <Setter Property="Margin" Value="0,0,5,0"/>
+       <Setter Property="HorizontalContentAlignment" Value="Center"/>
+       <Setter Property="Template">
+        <Setter.Value>
+         <ControlTemplate TargetType="RadioButton">
+          <Border x:Name="TileSurface" Background="{DynamicResource WpfUi.Control}"
+                  BorderBrush="{DynamicResource WpfUi.Border}" BorderThickness="1" CornerRadius="4" Padding="{TemplateBinding Padding}">
+           <Grid>
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+            <TextBlock x:Name="TileSelected" Style="{StaticResource WpfUi.Icon}" Text="&#xE73E;" FontSize="11"
+                       Foreground="{DynamicResource WpfUi.Text}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                       Visibility="Hidden" Margin="0,-3,0,0"/>
+           </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+           <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TileSurface" Property="Background" Value="{DynamicResource WpfUi.ControlHover}"/></Trigger>
+           <Trigger Property="IsChecked" Value="True">
+            <Setter TargetName="TileSurface" Property="Background" Value="{DynamicResource WpfUi.Selected}"/>
+            <Setter TargetName="TileSurface" Property="BorderBrush" Value="{DynamicResource WpfUi.Focus}"/>
+            <Setter TargetName="TileSelected" Property="Visibility" Value="Visible"/>
+           </Trigger>
+           <Trigger Property="IsKeyboardFocused" Value="True">
+            <Setter TargetName="TileSurface" Property="BorderBrush" Value="{DynamicResource WpfUi.Focus}"/>
+           </Trigger>
+           <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".55"/></Trigger>
+          </ControlTemplate.Triggers>
+         </ControlTemplate>
+        </Setter.Value>
+       </Setter>
+      </Style>
+      <Style x:Key="EngineTileLabel" TargetType="TextBlock">
+       <Setter Property="FontSize" Value="12"/>
+       <Setter Property="TextAlignment" Value="Center"/>
+       <Setter Property="Margin" Value="0,4,0,0"/>
+       <Setter Property="Foreground" Value="{DynamicResource WpfUi.Text}"/>
+      </Style>
+     </Border.Resources>
+     <Grid>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <TextBlock Text="Connect to a server" FontSize="24" FontWeight="SemiBold" Margin="16,14,16,10"/>
+      <ScrollViewer x:Name="ConnectionBody" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+       <StackPanel Margin="16,0,16,8">
+        <Grid Margin="0,0,0,8">
+         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="94"/></Grid.ColumnDefinitions>
+         <StackPanel Margin="0,0,8,0">
+          <TextBlock Text="Name"/>
+          <TextBox x:Name="ProfileName" AutomationProperties.Name="Connection name"/>
+          <TextBlock x:Name="ProfileNameError" Style="{StaticResource ConnectionError}"/>
+         </StackPanel>
+         <StackPanel Grid.Column="1" Margin="0,0,8,0">
+          <TextBlock Text="Group"/><TextBox x:Name="GroupName" ToolTip="Parent/Subgroup" AutomationProperties.Name="Group"/>
+         </StackPanel>
+         <StackPanel Grid.Column="2">
+          <TextBlock Text="Scope"/><ComboBox SelectedIndex="0" AutomationProperties.Name="Scope"><ComboBoxItem Content="Global"/><ComboBoxItem Content="Workspace" IsEnabled="False"/></ComboBox>
+         </StackPanel>
+        </Grid>
+        <TextBlock Text="Saved connections"/>
+        <Grid Margin="0,2,0,8">
+         <ComboBox x:Name="ProfilePicker" ItemsSource="{Binding Items}" DisplayMemberPath="Label"
+                   SelectionChanged="LoadProfile" AutomationProperties.Name="Saved connections"
+                   AutomationProperties.HelpText="Select a profile to load its settings, or leave it blank to create a connection."/>
+         <TextBlock Text="New connection" Foreground="{DynamicResource WpfUi.TextMuted}" Margin="9,0,30,0"
+                    VerticalAlignment="Center" IsHitTestVisible="False">
+          <TextBlock.Style>
+           <Style TargetType="TextBlock">
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Style.Triggers>
+             <DataTrigger Binding="{Binding SelectedIndex, ElementName=ProfilePicker}" Value="-1"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+            </Style.Triggers>
+           </Style>
+          </TextBlock.Style>
+         </TextBlock>
+        </Grid>
+        <DockPanel Margin="0,0,0,4">
+         <Menu x:Name="OtherEnginesMenu" DockPanel.Dock="Right" Background="Transparent" VerticalAlignment="Center">
+          <MenuItem Header="Other" AutomationProperties.Name="Other server types">
+           <MenuItem Header="Coming soon" IsEnabled="False"/>
+          </MenuItem>
+         </Menu>
+         <TextBlock Text="Server type"/>
+        </DockPanel>
+        <UniformGrid x:Name="EnginePicker" Columns="5" Margin="0,0,0,8">
+         <RadioButton Style="{StaticResource EngineTile}" GroupName="Engine" Tag="MySQL" IsChecked="True" Checked="EngineChanged" AutomationProperties.Name="MySQL">
+          <StackPanel><Border Style="{StaticResource DatabaseLogoBadge}" HorizontalAlignment="Center" Margin="0"><Image Style="{StaticResource DatabaseLogo}" Source="{StaticResource MySqlLogo}"/></Border><TextBlock Style="{StaticResource EngineTileLabel}" Text="MySQL"/></StackPanel>
+         </RadioButton>
+         <RadioButton Style="{StaticResource EngineTile}" GroupName="Engine" Tag="MariaDB" Checked="EngineChanged" AutomationProperties.Name="MariaDB">
+          <StackPanel><Border Style="{StaticResource DatabaseLogoBadge}" HorizontalAlignment="Center" Margin="0"><Image Style="{StaticResource DatabaseLogo}" Source="{StaticResource MariaDbLogo}"/></Border><TextBlock Style="{StaticResource EngineTileLabel}" Text="MariaDB"/></StackPanel>
+         </RadioButton>
+         <RadioButton Style="{StaticResource EngineTile}" GroupName="Engine" Tag="PostgreSQL" Checked="EngineChanged" AutomationProperties.Name="PostgreSQL">
+          <StackPanel><Border Style="{StaticResource DatabaseLogoBadge}" HorizontalAlignment="Center" Margin="0"><Image Style="{StaticResource DatabaseLogo}" Source="{StaticResource PostgreSqlLogo}"/></Border><TextBlock Style="{StaticResource EngineTileLabel}" Text="PostgreSQL"/></StackPanel>
+         </RadioButton>
+         <RadioButton Style="{StaticResource EngineTile}" GroupName="Engine" Tag="SQLite" Checked="EngineChanged" AutomationProperties.Name="SQLite">
+          <StackPanel><Border Style="{StaticResource DatabaseLogoBadge}" HorizontalAlignment="Center" Margin="0"><Image Style="{StaticResource DatabaseLogo}" Source="{StaticResource SqliteLogo}"/></Border><TextBlock Style="{StaticResource EngineTileLabel}" Text="SQLite"/></StackPanel>
+         </RadioButton>
+         <RadioButton Style="{StaticResource EngineTile}" GroupName="Engine" Tag="SQL Server" Checked="EngineChanged" AutomationProperties.Name="SQL Server" Margin="0">
+          <StackPanel><Border Style="{StaticResource DatabaseLogoBadge}" HorizontalAlignment="Center" Margin="0"><Image Style="{StaticResource DatabaseLogo}" Source="{StaticResource SqlServerLogo}"/></Border><TextBlock Style="{StaticResource EngineTileLabel}" Text="SQL Server"/></StackPanel>
+         </RadioButton>
+        </UniformGrid>
+        <TabControl x:Name="ConnectionTabs" Background="{DynamicResource WpfUi.Dialog}" BorderBrush="{DynamicResource WpfUi.Border}">
+         <TabItem x:Name="ConnectionMainTab" Header="General">
+          <StackPanel Margin="10,0,10,10">
+           <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <StackPanel>
+             <TextBlock Style="{StaticResource FieldLabel}" Text="Server or IP address"/>
+             <TextBox x:Name="Host" AutomationProperties.Name="Server" Text="127.0.0.1"/>
+             <TextBlock x:Name="HostError" Style="{StaticResource ConnectionError}"/>
+             <TextBlock Style="{StaticResource FieldLabel}" Text="Username"/>
+             <TextBox x:Name="Username" AutomationProperties.Name="Username" Text="root"/>
+             <TextBlock x:Name="UsernameError" Style="{StaticResource ConnectionError}"/>
+             <TextBlock x:Name="DatabaseLabel" Style="{StaticResource FieldLabel}" Text="Database (optional)"/>
+             <DockPanel>
+              <Button x:Name="PickSqliteFile" DockPanel.Dock="Right" Content="…" Click="ChooseSqliteFile" Visibility="Collapsed" AutomationProperties.Name="Choose SQLite file"/>
+              <TextBox x:Name="Database" AutomationProperties.Name="Database"/>
+             </DockPanel>
+             <TextBlock x:Name="DatabaseError" Style="{StaticResource ConnectionError}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+             <TextBlock Style="{StaticResource FieldLabel}" Text="Port"/>
+             <DockPanel>
+              <Button DockPanel.Dock="Right" Content="+" ContentTemplate="{StaticResource AddIconTemplate}" Tag="1" Click="AdjustPort" AutomationProperties.Name="Increase port"/>
+              <Button DockPanel.Dock="Left" Content="−" Tag="-1" Click="AdjustPort" AutomationProperties.Name="Decrease port"/>
+              <TextBox x:Name="Port" AutomationProperties.Name="Port" Text="3306"/>
+             </DockPanel>
+             <TextBlock x:Name="PortError" Style="{StaticResource ConnectionError}"/>
+             <TextBlock Style="{StaticResource FieldLabel}" Text="Password"/>
+             <DockPanel>
+              <Button x:Name="PasswordToggle" DockPanel.Dock="Right" Style="{StaticResource ExplorerIcon}" Content="&#xE890;"
+                      ToolTip="Show password" AutomationProperties.Name="Show password" Click="TogglePassword"/>
+              <Grid>
+               <PasswordBox x:Name="Password" AutomationProperties.Name="Password"/>
+               <TextBox x:Name="VisiblePassword" Visibility="Collapsed" AutomationProperties.Name="Visible password"/>
+              </Grid>
+             </DockPanel>
+             <TextBlock Style="{StaticResource FieldLabel}" Text="Encryption"/>
+             <ComboBox x:Name="Tls" SelectedIndex="1" AutomationProperties.Name="Encryption">
+              <ComboBoxItem Content="Disabled" Tag="Disabled"/>
+              <ComboBoxItem Content="Prefer" Tag="Preferred"/>
+              <ComboBoxItem Content="Require" Tag="Required"/>
+              <ComboBoxItem Content="Verify certificate" Tag="VerifyFull"/>
+             </ComboBox>
+            </StackPanel>
+           </Grid>
+           <WrapPanel Margin="0,8,0,0">
+            <CheckBox x:Name="RawMode" Content="Use connection string" Margin="0,5,15,0" Checked="ConnectionOptionsChanged" Unchecked="ConnectionOptionsChanged"/>
+            <Button Content="Advanced" Click="AdvancedConnection"/>
+           </WrapPanel>
+           <PasswordBox x:Name="RawConnection" Visibility="Collapsed" Margin="0,8,0,0" AutomationProperties.Name="Connection string"/>
+           <TextBlock x:Name="RawError" Style="{StaticResource ConnectionError}"/>
+          </StackPanel>
+         </TabItem>
+         <TabItem x:Name="ConnectionSshTab" Header="SSH tunnel">
+          <StackPanel Margin="10">
+           <CheckBox x:Name="UseSsh" Content="Use SSH tunnel"/>
+           <UniformGrid Columns="2" Margin="0,8,0,0">
+            <StackPanel Margin="0,0,8,4"><TextBlock Text="SSH server"/><TextBox x:Name="SshHost" AutomationProperties.Name="SSH server"/></StackPanel>
+            <StackPanel><TextBlock Text="SSH port"/><TextBox x:Name="SshPort" Text="22" AutomationProperties.Name="SSH port"/></StackPanel>
+            <StackPanel Margin="0,0,8,4"><TextBlock Text="SSH username"/><TextBox x:Name="SshUser" AutomationProperties.Name="SSH username"/></StackPanel>
+            <StackPanel><TextBlock Text="SSH password"/><PasswordBox x:Name="SshPassword" AutomationProperties.Name="SSH password"/></StackPanel>
+           </UniformGrid>
+           <TextBlock Text="Server SHA-256 fingerprint"/><TextBox x:Name="SshFingerprint" AutomationProperties.Name="SSH fingerprint"/>
+           <TextBlock x:Name="SshError" Style="{StaticResource ConnectionError}"/>
+          </StackPanel>
+         </TabItem>
+         <TabItem Header="SOCKS proxy" IsEnabled="False"/>
+         <TabItem Header="HTTP proxy" IsEnabled="False"/>
+        </TabControl>
+       </StackPanel>
+      </ScrollViewer>
+      <Border x:Name="ConnectionFooter" Grid.Row="2" BorderBrush="{DynamicResource WpfUi.Border}" BorderThickness="0,1,0,0" Padding="16,7,16,10">
+       <StackPanel>
+        <TextBlock x:Name="ConnectionBanner" Text="{Binding Banner}" TextTrimming="CharacterEllipsis" Height="19"
+                   ToolTip="{Binding Banner}" AutomationProperties.LiveSetting="Polite">
+         <TextBlock.Style>
+          <Style TargetType="TextBlock">
+           <Setter Property="Foreground" Value="{DynamicResource WpfUi.ErrorText}"/>
+           <Style.Triggers>
+            <DataTrigger Binding="{Binding Succeeded}" Value="True"><Setter Property="Foreground" Value="{DynamicResource DBAdmin.SuccessText}"/></DataTrigger>
+           </Style.Triggers>
+          </Style>
+         </TextBlock.Style>
+        </TextBlock>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,3,0,0">
+         <Button x:Name="TestConnectionButton" Content="Test" Click="TestConnection" Margin="0,0,8,0" AutomationProperties.Name="Test connection"/>
+         <Button x:Name="SaveConnectionButton" Content="Save" Click="SaveProfile" Margin="0,0,8,0"/>
+         <Button x:Name="ConnectButton" Style="{StaticResource WpfUi.PrimaryButton}" Content="Connect" Click="Connect" IsDefault="True" Margin="0,0,8,0"/>
+         <Button x:Name="CloseConnectionButton" Content="Close" Click="HideConnection"/>
+        </StackPanel>
+       </StackPanel>
+      </Border>
+     </Grid>
+    </Border>
+   </Grid>
+  </Grid>
+ </DockPanel>
+ </Border>
+</Window>
